@@ -1,0 +1,72 @@
+# The whole pipeline on your machine:
+#   docker compose up --build
+#   open http://localhost:8000
+#
+# Redpanda stands in for the Kafka cluster (it speaks the Kafka protocol).
+# To run against a Condense / hosted Kafka cluster instead, skip the redpanda
+# services and set the KAFKA_* variables from .env.example.
+
+x-app: &app
+  build: .
+  restart: unless-stopped
+  environment:
+    KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    TOPIC_PREFIX: motion-forge
+  depends_on:
+    init-topics:
+      condition: service_completed_successfully
+
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      retries: 30
+
+  init-topics:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        rpk topic create -X brokers=redpanda:9092 -p 3
+        motion-forge.telemetry.raw motion-forge.telemetry.clean
+        motion-forge.driver.events motion-forge.driver.scores motion-forge.driver.alerts || true
+
+  simulator:
+    <<: *app
+    command: ["python", "-m", "drivesentinel.simulator"]
+
+  normalize:
+    <<: *app
+    command: ["python", "-m", "drivesentinel.stages.normalize"]
+
+  detect:
+    <<: *app
+    command: ["python", "-m", "drivesentinel.stages.detect"]
+
+  score:
+    <<: *app
+    command: ["python", "-m", "drivesentinel.stages.score"]
+
+  route:
+    <<: *app
+    command: ["python", "-m", "drivesentinel.stages.route"]
+
+  api:
+    <<: *app
+    command: ["uvicorn", "drivesentinel.api.server:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"

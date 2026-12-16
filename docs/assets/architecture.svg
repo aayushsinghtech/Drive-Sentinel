@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080c18"/><stop offset="1" stop-color="#04060c"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#94a3b8" fill-opacity="0.07"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#67e8f9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t { fill: #e2e8f0; font-size: 15px; font-weight: 600; }
+      .s { fill: #94a3b8; font-size: 12.5px; }
+      .m { fill: #c4b5fd; font-size: 11.5px; font-family: Consolas, Menlo, monospace; }
+      .k { fill: #64748b; font-size: 11px; font-family: Consolas, Menlo, monospace; letter-spacing: 1px; }
+      .box { fill: #0b1222; stroke: #94a3b8; stroke-opacity: .22; }
+      .stage { fill: #0a1426; stroke: url(#edge); stroke-width: 1.4; }
+      .pill { fill: #a78bfa; fill-opacity: .1; stroke: #a78bfa; stroke-opacity: .4; }
+      .a { stroke: #67e8f9; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="600" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="600" rx="20" fill="url(#dots)"/>
+  <text x="30" y="46" fill="#f1f5f9" font-size="20" font-weight="700">How a reading flows through DriveSentinel</text>
+  <text x="30" y="70" class="s">From a vehicle sensor to a fleet manager's screen, one streaming stage at a time.</text>
+
+  <!-- source -->
+  <rect class="box" x="30" y="226" width="180" height="128" rx="14"/>
+  <text x="48" y="252" class="k">SOURCE</text>
+  <text x="48" y="278" class="t">Fleet telemetry</text>
+  <text x="48" y="300" class="s">16 vehicles · 10 Hz</text>
+  <text x="48" y="320" class="s">GPS · IMU · CAN-like</text>
+  <text x="48" y="340" class="s">synthetic personas</text>
+  <path class="a" d="M210 290H268" marker-end="url(#arrow)"/>
+  <rect class="pill" x="206" y="300" width="66" height="22" rx="11"/>
+  <text x="239" y="315" class="m" text-anchor="middle">raw</text>
+
+  <!-- pipeline container -->
+  <rect x="250" y="104" width="642" height="372" rx="22" fill="#22d3ee" fill-opacity=".03" stroke="url(#edge)" stroke-opacity=".6" stroke-dasharray="6 6"/>
+  <text x="274" y="138" fill="#a5f3fc" font-size="16" font-weight="700">Condense pipeline</text>
+  <text x="274" y="160" class="s">One Kafka topic between each stage · every topic and consumer group prefixed <tspan class="m">motion-forge.</tspan></text>
+
+  <g>
+    <rect class="stage" x="272" y="226" width="130" height="128" rx="14"/>
+    <text x="288" y="252" class="k">STAGE 1</text>
+    <text x="288" y="278" class="t">Normalize</text>
+    <text x="288" y="300" class="s">validate, clamp</text>
+    <text x="288" y="320" class="s">drop sensor faults</text>
+    <rect class="pill" x="272" y="370" width="130" height="24" rx="12"/>
+    <text x="337" y="386" class="m" text-anchor="middle">telemetry.clean</text>
+  </g>
+  <path class="a" d="M402 290H425" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="stage" x="427" y="226" width="130" height="128" rx="14"/>
+    <text x="443" y="252" class="k">STAGE 2</text>
+    <text x="443" y="278" class="t">Detect risk</text>
+    <text x="443" y="300" class="s">7 stateful rules</text>
+    <text x="443" y="320" class="s">hold, cooldown</text>
+    <rect class="pill" x="427" y="370" width="130" height="24" rx="12"/>
+    <text x="492" y="386" class="m" text-anchor="middle">driver.events</text>
+  </g>
+  <path class="a" d="M557 290H580" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="stage" x="582" y="226" width="130" height="128" rx="14"/>
+    <text x="598" y="252" class="k">STAGE 3</text>
+    <text x="598" y="278" class="t">Score drivers</text>
+    <text x="598" y="300" class="s">fading penalties</text>
+    <text x="598" y="320" class="s">3-min half-life</text>
+    <rect class="pill" x="582" y="370" width="130" height="24" rx="12"/>
+    <text x="647" y="386" class="m" text-anchor="middle">driver.scores</text>
+  </g>
+  <path class="a" d="M712 290H735" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="stage" x="737" y="226" width="130" height="128" rx="14"/>
+    <text x="753" y="252" class="k">STAGE 4</text>
+    <text x="753" y="278" class="t">Route alerts</text>
+    <text x="753" y="300" class="s">critical events</text>
+    <text x="753" y="320" class="s">drivers at risk</text>
+    <rect class="pill" x="737" y="370" width="130" height="24" rx="12"/>
+    <text x="802" y="386" class="m" text-anchor="middle">driver.alerts</text>
+  </g>
+  <text x="274" y="442" class="s">Messages are keyed by vehicle, so each vehicle's readings stay in order and the</text>
+  <text x="274" y="460" class="s">stateful stages scale out by partition. Clients retry and reconnect on broker hiccups.</text>
+
+  <!-- outputs -->
+  <path class="a" d="M892 176H938" marker-end="url(#arrow)"/>
+  <rect class="box" x="940" y="128" width="230" height="96" rx="14"/>
+  <text x="958" y="154" class="k">GATEWAY</text>
+  <text x="958" y="180" class="t">FastAPI</text>
+  <text x="958" y="202" class="s">Kafka to WebSocket, plus REST</text>
+  <path class="a" d="M1055 224V256" marker-end="url(#arrow)"/>
+  <rect x="940" y="258" width="230" height="96" rx="14" fill="#0b1222" stroke="url(#edge)" stroke-width="1.4"/>
+  <text x="958" y="284" class="k">FLEET MANAGER</text>
+  <text x="958" y="310" class="t">Live dashboard</text>
+  <text x="958" y="332" class="s">map, scores, alerts, inspector</text>
+  <path class="a" d="M892 430H938" marker-end="url(#arrow)"/>
+  <rect class="box" x="940" y="386" width="230" height="90" rx="14"/>
+  <text x="958" y="412" class="k">OPTIONAL</text>
+  <text x="958" y="438" class="t">Alert webhook</text>
+  <text x="958" y="460" class="s">Slack, Teams or SMS gateway</text>
+
+  <!-- demo mode note -->
+  <rect x="30" y="506" width="1140" height="64" rx="14" fill="#34d399" fill-opacity=".05" stroke="#34d399" stroke-opacity=".35" stroke-dasharray="5 5"/>
+  <text x="52" y="533" fill="#a7f3d0" font-size="14" font-weight="600">Demo mode</text>
+  <text x="52" y="555" class="s">The same four stages also run in the browser (a JavaScript port, tested to match the Python output event for event), so the GitHub Pages demo needs no backend.</text>
+</svg>

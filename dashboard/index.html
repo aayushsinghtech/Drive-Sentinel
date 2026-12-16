@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DriveSentinel · Real-time driver safety</title>
+  <meta name="description" content="Real-time driver behavior and safety intelligence on a streaming pipeline. Built by Motion Forge for Configure 2026.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+          <path d="M16 2 4 6.5v8.2c0 7.3 5.1 13.3 12 15.3 6.9-2 12-8 12-15.3V6.5z" fill="url(#lg)" fill-opacity=".14" stroke="url(#lg)" stroke-width="1.6"/>
+          <path d="M10.5 23.5c2.5-5.5 8.5-4.5 11-11" stroke="url(#lg)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <circle cx="21.5" cy="12.5" r="2.6" fill="#22d3ee"/>
+        </svg>
+        <div>
+          <div class="brand-name">DriveSentinel</div>
+          <div class="brand-sub">Real-time driver safety · Motion Forge</div>
+        </div>
+      </div>
+
+      <div class="mode-pill" id="modePill"><span class="pulse-dot"></span><span id="modeText">Demo · in-browser simulation</span></div>
+
+      <div class="controls">
+        <button class="btn icon-btn" id="playBtn" title="Pause (space)" aria-label="Pause"></button>
+        <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+          <button data-speed="1">1×</button><button data-speed="2" class="on">2×</button><button data-speed="5">5×</button><button data-speed="10">10×</button>
+        </div>
+        <button class="btn toggle on" id="heatBtn" title="Show where risk events cluster">Hotspots</button>
+        <div class="clock"><span class="clock-label" id="clockLabel">SIM</span><span id="clock">00:00:00</span></div>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Active vehicles</div>
+        <div class="kpi-value" id="kVehicles">0</div>
+        <div class="kpi-foot">2.8 × 2.0 km synthetic city</div>
+      </div>
+      <div class="kpi kpi-ring">
+        <canvas id="kScoreRing" width="64" height="64"></canvas>
+        <div>
+          <div class="kpi-label">Fleet safety score</div>
+          <div class="kpi-value" id="kScore">–</div>
+          <div class="kpi-foot" id="kScoreFoot">&nbsp;</div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Risk events / min</div>
+        <div class="kpi-value" id="kRate">0</div>
+        <canvas class="spark" id="kRateSpark"></canvas>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Critical alerts</div>
+        <div class="kpi-value danger" id="kAlerts">0</div>
+        <div class="kpi-foot" id="kAlertsFoot">&nbsp;</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Readings processed</div>
+        <div class="kpi-value mono" id="kReadings">0</div>
+        <div class="kpi-foot" id="kThroughput">0 msg/s</div>
+      </div>
+    </section>
+
+    <main class="grid">
+      <section class="panel map-panel">
+        <div class="panel-head">
+          <h2>Live fleet map</h2>
+          <span class="muted">Click a vehicle to inspect it</span>
+          <div class="legend">
+            <span><i style="background:var(--green)"></i>Safe</span>
+            <span><i style="background:var(--amber)"></i>Watch</span>
+            <span><i style="background:var(--rose)"></i>At risk</span>
+            <span><i class="ring"></i>Risk event</span>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <canvas id="map"></canvas>
+          <div class="toasts" id="toasts"></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel alerts-panel">
+          <div class="panel-head"><h2>Fleet manager alerts</h2><span class="badge" id="alertCount">0</span></div>
+          <div class="alerts" id="alerts"></div>
+        </section>
+        <section class="panel feed-panel">
+          <div class="panel-head"><h2>Risk event stream</h2><span class="live-tag"><span class="pulse-dot"></span>LIVE</span></div>
+          <div class="feed" id="feed"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="panel pipeline-panel">
+      <div class="panel-head">
+        <h2>Streaming pipeline</h2>
+        <span class="muted" id="pipeNote">Four stages, one Kafka topic between each · prefix <code>motion-forge</code></span>
+      </div>
+      <div class="pipeline" id="pipeline"></div>
+    </section>
+
+    <section class="grid bottom">
+      <section class="panel drivers-panel">
+        <div class="panel-head"><h2>Driver safety scores</h2><span class="muted">Lowest first · 3-minute rolling window</span></div>
+        <div class="drivers" id="drivers"></div>
+      </section>
+
+      <section class="panel inspector">
+        <div class="panel-head"><h2>Vehicle inspector</h2><span class="muted" id="inspHint">Live telemetry for the selected vehicle</span></div>
+        <div class="insp-top">
+          <div class="avatar big" id="iAvatar">–</div>
+          <div class="insp-who">
+            <div class="insp-name" id="iName">–</div>
+            <div class="insp-meta" id="iMeta">–</div>
+          </div>
+          <div class="insp-score">
+            <canvas id="iRing" width="72" height="72"></canvas>
+            <div class="insp-score-num" id="iScore">–</div>
+          </div>
+        </div>
+        <div class="instruments">
+          <div class="instrument"><div class="inst-label">Speed</div><canvas id="gauge"></canvas></div>
+          <div class="instrument"><div class="inst-label">G-force</div><canvas id="gforce"></canvas></div>
+        </div>
+        <div class="strip">
+          <div class="strip-legend"><span><i style="background:var(--cyan)"></i>Speed km/h</span><span><i style="background:var(--violet)"></i>Longitudinal g</span><span class="muted">last 60 s</span></div>
+          <canvas id="chart"></canvas>
+        </div>
+        <div class="signals" id="signals"></div>
+        <div class="rule-bars" id="ruleBars"></div>
+        <div class="scenarios" id="scenarios">
+          <span class="muted">Act out a scenario</span>
+          <button class="btn" data-s="brake">Emergency brake</button>
+          <button class="btn" data-s="phone">Phone call</button>
+          <button class="btn" data-s="drowsy">Drowsy spell</button>
+          <button class="btn" data-s="speed">Speed up</button>
+        </div>
+      </section>
+    </section>
+
+    <footer class="foot">
+      <span>DriveSentinel · built by <b>Motion Forge</b> for the Configure 2026 mobility hackathon (Driver Behavior and Safety track)</span>
+      <span>All vehicles, drivers and locations are synthetic.</span>
+    </footer>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/pipeline.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
