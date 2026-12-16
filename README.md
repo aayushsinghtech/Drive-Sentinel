@@ -141,7 +141,7 @@ Drive-Sentinel/
 ├── tests/               rules, scoring, end-to-end and JS/Python parity tests
 ├── docs/                architecture, risk model, Condense notes
 ├── docker-compose.yml   the whole pipeline in one command
-└── .github/workflows/   CI and GitHub Pages deploy
+└── .github/workflows/   CI (tests on every push)
 ```
 
 ## Tests
