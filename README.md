@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://aayushsinghtech.github.io/Drive-Sentinel/"><b>Open the live demo</b></a>
+  <a href="https://aayushsinghtech.github.io/Drive-Sentinel/dashboard/"><b>Open the live demo</b></a>
   &nbsp;·&nbsp; <a href="#quick-start">Run it locally</a>
   &nbsp;·&nbsp; <a href="docs/architecture.md">Architecture</a>
   &nbsp;·&nbsp; <a href="docs/risk-model.md">Risk model</a>
@@ -37,7 +37,8 @@ DriveSentinel watches a fleet's telemetry **as it streams in** and, within momen
 It's built for a **fleet safety manager** at a logistics, ride-hailing or school-bus operator.
 
 <p align="center">
-  <img src="docs/assets/dashboard.png" alt="DriveSentinel dashboard: live city map, alerts, risk event stream" width="100%">
+  <a href="https://aayushsinghtech.github.io/Drive-Sentinel/dashboard/"><img src="docs/assets/dashboard.png" alt="DriveSentinel dashboard: live city map, alerts, risk event stream. Click to open the live demo" width="100%"></a>
+  <br><sub>Click the screenshot to open the live demo</sub>
 </p>
 
 <details>
@@ -82,7 +83,7 @@ How the score works and how the thresholds were chosen: [docs/risk-model.md](doc
 
 ### 1. In your browser, nothing to install
 
-Open the **[live demo](https://aayushsinghtech.github.io/Drive-Sentinel/)**, or open
+Open the **[live demo](https://aayushsinghtech.github.io/Drive-Sentinel/dashboard/)**, or open
 `dashboard/index.html` straight from a clone. The simulator and all four stages
 run in the page. Click any vehicle, then use **Act out a scenario** to make it
 slam the brakes, take a phone call or doze off, and watch the pipeline react.
