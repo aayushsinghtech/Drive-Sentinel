@@ -187,9 +187,6 @@ hackathon run by Condense (Zeliot) and Bosch Mobility Platforms and Solutions,
 in the **Driver Behavior and Safety** track. This project is not affiliated
 with or endorsed by those organisations.
 
-This showcase repository was written with help from an AI coding assistant
-(Claude Code). Every component was run and tested before being committed.
-
 ## License
 
 [MIT](LICENSE)
